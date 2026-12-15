@@ -22,23 +22,51 @@ class MainActivity : AppCompatActivity() {
         val btnStart = findViewById<Button>(R.id.btnStart)
         val btnStop = findViewById<Button>(R.id.btnStop)
         val seekRed = findViewById<SeekBar>(R.id.seekRed)
-        val seekDim = findViewById<Seeë	Ö»¯°Hπ•êπÕïï≠•¥§(((ÄÄÄÄÄÄÄÅÕïï≠IïêπµÖ‡ÄÙÄƒ¿¿(ÄÄÄÄÄÄÄÅÕïï≠Iïêπ¡…Ωù…ïÕÃÄÙÄƒ¿¿((ÄÄÄÄÄÄÄÅÕïñDFñ“Ê÷Ç“ÉP¢6VY[KúõŸ‹ô\‹»HçBÇàùî›\ùúŸ]€ê€X⁄”\›[ô\à¬àYà
-TŸ][ô‹Àòÿ[ëò]”›ô\õ^\ \ JH¬àò[[ù[ùH[ù[ù
-àŸ][ô‹ÀêP’S”ó”PSêQ—W”’ëTìVW‘TìRT‘“S”ãà\öKú\úŸJúX⁄ÿYŸNâX⁄ÿYŸSò[YHäBà
-Bà›\ùX›]ö]J[ù[ù
-Bàÿ\›õXZŸU^
-\ÀêX›]ôH	–YôöX⁄\à\ãY\‹›\»	ÿ]]ô\»\Xÿ][€ú…»ãÿ\›ìSë’””ë Kú⁄› 
-BàH[ŸH¬à›\ùö[\îŸ\ùöXŸJ
-BàBàBÇÇàùî›‹úŸ]€ê€X⁄”\›[ô\à¬à›‹Ÿ\ùöXŸJ[ù[ù
-\ÀôY›ô\õ^TŸ\ùöXŸNéò€\‹Àöò]òJJBàBÇàŸYZ‘ôYúŸ]€îŸYZ–ò\ê⁄[ôŸS\›[ô\äÿöôX›àŸYZ–ò\ãì€îŸYZ–ò\ê⁄[ôŸS\›[ô\à¬à›ô\úöYHù[à€îõŸ‹ô\‹–⁄[ôŸY
-ÿéàŸYZ–ò\èÀãõŸ‹ô\‹Œà[ùúõ€U\Ÿ\éàõ€€X[äH¬àôY›ô[ô›HõŸ‹ô\‹»»LÇàŸ[ô\]J
-BàBà›ô\úöYHù[à€î›\ùòX⁄⁄[ô’›X⁄
-ÿéàŸYZ–ò\è HﬂBà›ô\úöYHù[à€î›‹òX⁄⁄[ô’›X⁄
-ÿéàŸYdBar>) {}
+        val seekDim = findViewById<SeekBar>(R.id.seekDim)
+
+        seekRed.max = 100
+        seekRed.progress = 100
+
+        seekDim.max = 85
+        seekDim.progress = 25
+
+        btnStart.setOnClickListener {
+            if (!Settings.canDrawOverlays(this)) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+                Toast.makeText(
+                    this,
+                    "Active 'Afficher par-dessus d'autres applications'",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                startFilterService()
+            }
+        }
+
+        btnStop.setOnClickListener {
+            stopService(Intent(this, RedOverlayService::class.java))
+        }
+
+        seekRed.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                redStrength = progress / 100f
+                sendUpdate()
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        seekDim.setOnSeeë	Ö…°Öπùï1•Õ—ïπï»°Ωâ©ïç–ÄËÅMïñD&"‰ˆÂ6VYò\ê⁄[ôŸS\›[ô\à¬à›ô\úöYHù[à€îõŸ‹ô\‹–⁄[ôŸY
-ÿéàŸYZD&#Ú¬&ˆw&W73¢ñÁB¬g&ˆ’W6W#¢&ˆˆ∆V‚í∞¢Fñ‘∆WfV¬“&ˆw&W72Ú`¢6VÊEWFFRÇê¢–¢˜fW'&ñFRgV‚ˆÂ7F'EG&6∂ñÊuF˜V6Çá6#¢6VVë	Ö»¯§ÅÌÙ(ÄÄÄÄÄÄÄÄÄÄÄÅΩŸï……•ëîÅô’∏ÅΩπM—Ω¡Q…Öç≠•πùQΩ’ç†°ÕàËÅMïï§Bar>) {}
+        seekDim.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                dimLevel = progress / 100f
+                sendUpdate()
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
     }
 
@@ -49,7 +77,6 @@ BàBà›ô\úöYHù[à€î›\ùòX⁄⁄[ô’›X⁄
         }
         ContextCompat.startForegroundService(this, intent)
     }
-
 
     private fun sendUpdate() {
         if (!Settings.canDrawOverlays(this)) return

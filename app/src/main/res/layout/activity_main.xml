@@ -11,4 +11,41 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Filtrage Bleu / Vert"
-        android:etextColor="#FF6B6B" ¢æG&ö–C§FW‡E6—¦SÒ#g7"óà ¢Å6VV´& 
+        android:textColor="#FF6B6B"
+        android:textSize="16sp" />
+
+    <SeekBar
+        android:id="@+id/seekRed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Assombrissement"
+        android:textColor="#FF6B6B"
+        android:textSize="16sp" />
+
+    <SeekBar
+        android:id="@+id/seekDim"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnStart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Activer le filtre Ã©cran" />
+
+    <Button
+        android:id="@+id/btnStop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="DÃ©sactiver le filtre" />
+
+</LinearLayout>
