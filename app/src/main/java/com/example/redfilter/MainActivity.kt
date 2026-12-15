@@ -1,7 +1,10 @@
 package com.example.redfilter
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -15,9 +18,15 @@ class MainActivity : AppCompatActivity() {
     private var redStrength = 1f
     private var dimLevel = 0.25f
 
+    companion object {
+        private const val REQUEST_POST_NOTIFICATIONS = 1001
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        requestNotificationPermissionIfNeeded()
 
         val btnStart = findViewById<Button>(R.id.btnStart)
         val btnStop = findViewById<Button>(R.id.btnStop)
@@ -31,19 +40,20 @@ class MainActivity : AppCompatActivity() {
         seekDim.progress = 25
 
         btnStart.setOnClickListener {
-            if (!Settings.canDrawOverlays(this)) {
+            if (Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, "Démarrage du filtre...", Toast.LENGTH_SHORT).show()
+                startFilterService()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Autorise l'affichage par-dessus les autres applications pour activer le filtre.",
+                    Toast.LENGTH_LONG
+                ).show()
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:$packageName")
                 )
                 startActivity(intent)
-                Toast.makeText(
-                    this,
-                    "Active 'Afficher par-dessus d'autres applications'",
-                    Toast.LENGTH_LONG
-                ).show()
-            } else {
-                startFilterService()
             }
         }
 
@@ -68,6 +78,20 @@ class MainActivity : AppCompatActivity() {
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_POST_NOTIFICATIONS
+            )
+        }
     }
 
     private fun startFilterService() {

@@ -9,9 +9,9 @@ import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
-
 import androidx.core.app.NotificationCompat
 
 class RedOverlayService : Service() {
@@ -19,15 +19,14 @@ class RedOverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var overlayView: RedOverlayView? = null
 
-
     companion object {
         const val ACTION_UPDATE = "com.example.redfilter.ACTION_UPDATE"
         const val EXTRA_RED = "extra_red"
         const val EXTRA_DIM = "extra_dim"
         private const val CHANNEL_ID = "red_filter_channel"
         private const val NOTIF_ID = 101
+        private const val TAG = "RedOverlayService"
     }
-
 
     override fun onCreate() {
         super.onCreate()
@@ -44,6 +43,11 @@ class RedOverlayService : Service() {
             overlayView?.apply {
                 redStrength = red
                 dimLevel = dim
+            }
+        } else if (intent != null) {
+            overlayView?.apply {
+                redStrength = intent.getFloatExtra(EXTRA_RED, 1f)
+                dimLevel = intent.getFloatExtra(EXTRA_DIM, 0.25f)
             }
         }
         return START_STICKY
@@ -70,14 +74,26 @@ class RedOverlayService : Service() {
             }
         }
 
-        windowManager.addView(view, params)
-        overlayView = view
+        try {
+            windowManager.addView(view, params)
+            overlayView = view
+            Log.i(TAG, "Écran de filtre rouge ajouté.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Impossible d'ajouter la vue de filtre à la fenêtre.", e)
+            overlayView = null
+        }
     }
 
     override fun onDestroy() {
-        overlayView?.let {
-            windowManager.removeView(it)
-            overlayView = null
+        overlayView?.let { view ->
+            try {
+                windowManager.removeView(view)
+                Log.i(TAG, "Écran de filtre rouge retiré.")
+            } catch (e: Exception) {
+                Log.e(TAG, "Impossible de retirer la vue de filtre de la fenêtre.", e)
+            } finally {
+                overlayView = null
+            }
         }
         super.onDestroy()
     }
